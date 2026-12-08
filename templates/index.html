@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maktab elektron jurnali</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+    <h1>🎓 MAKTAB ELEKTRON JURNALI</h1>
+    <p>O‘quvchilar bilimini nazorat qilish va boshqarish tizimi</p>
+</header>
+
+<nav>
+    <a href="/">Bosh sahifa</a>
+    <a href="#students">O‘quvchilar</a>
+    <a href="#grades">Elektron jurnal</a>
+    <a href="#estimation">Loyiha baholash</a>
+</nav>
+
+<main>
+
+    <section class="welcome">
+        <h2>Xush kelibsiz!</h2>
+        <p>Maktab ta'lim jarayonini raqamli boshqarish platformasi.</p>
+    </section>
+
+    <section class="statistics">
+        <div class="stat-card">
+            <h3>Jami o‘quvchilar</h3>
+            <strong>{{ students|length }}</strong>
+        </div>
+
+        <div class="stat-card">
+            <h3>Jami baholar</h3>
+            <strong>{{ grades_count }}</strong>
+        </div>
+
+        <div class="stat-card">
+            <h3>Tizim holati</h3>
+            <strong class="active">Faol</strong>
+        </div>
+    </section>
+
+    <section id="students" class="panel">
+        <h2>👨‍🎓 O‘quvchilarni boshqarish</h2>
+
+        <form action="/add_student" method="POST">
+            <input
+                type="text"
+                name="fullname"
+                placeholder="O‘quvchining F.I.Sh."
+                required
+            >
+
+            <input
+                type="text"
+                name="class_name"
+                placeholder="Sinf (masalan, 9-A)"
+                required
+            >
+
+            <button type="submit">O‘quvchi qo‘shish</button>
+        </form>
+
+        <h3>O‘quvchilar ro‘yxati</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>F.I.Sh.</th>
+                    <th>Sinf</th>
+                    <th>Amal</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for student in students %}
+                <tr>
+                    <td>{{ student.id }}</td>
+                    <td>{{ student.fullname }}</td>
+                    <td>{{ student.class_name }}</td>
+                    <td>
+                        <a class="delete"
+                           href="/delete_student/{{ student.id }}">
+                            O‘chirish
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4">Hozircha o‘quvchilar mavjud emas.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    <section id="grades" class="panel">
+        <h2>📚 Elektron jurnal — baholar va davomat</h2>
+
+        <form action="/add_grade" method="POST">
+
+            <select name="student_id" required>
+                <option value="">O‘quvchini tanlang</option>
+
+                {% for student in students %}
+                <option value="{{ student.id }}">
+                    {{ student.fullname }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <input
+                type="text"
+                name="subject"
+                placeholder="Fan nomi"
+                required
+            >
+
+            <input
+                type="number"
+                name="grade"
+                min="1"
+                max="5"
+                placeholder="Baho (1-5)"
+                required
+            >
+
+            <select name="attendance" required>
+                <option value="Qatnashdi">Qatnashdi</option>
+                <option value="Kelmagan">Kelmagan</option>
+            </select>
+
+            <button type="submit">Bahoni saqlash</button>
+        </form>
+    </section>
+
+    <section id="estimation" class="panel">
+        <h2>📊 Dasturiy loyiha hajmini baholash</h2>
+
+        <p>
+            Maktab elektron jurnal tizimining loyiha hajmi,
+            mehnat sarfi va ishlab chiqish muddatlarini
+            hisoblash bo‘limi.
+        </p>
+
+        <div class="estimation-items">
+            <div>
+                <h3>Function Point</h3>
+                <p>Funksional nuqtalar usuli</p>
+            </div>
+
+            <div>
+                <h3>COCOMO II</h3>
+                <p>Mehnat sarfini baholash modeli</p>
+            </div>
+
+            <div>
+                <h3>Kalendar reja</h3>
+                <p>Loyiha ishlarini rejalashtirish</p>
+            </div>
+        </div>
+
+        <a href="/project_estimation" class="main-button">
+            Baholash bo‘limiga o‘tish
+        </a>
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 Maktab elektron jurnali | Barcha huquqlar himoyalangan</p>
+</footer>
+
+</body>
+</html>

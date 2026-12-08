@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loyiha hajmini baholash</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+    <h1>📊 LOYIHA HAJMINI BAHOLASH</h1>
+    <p>Function Point va COCOMO II modellari</p>
+</header>
+
+<nav>
+    <a href="/">Bosh sahifa</a>
+    <a href="#fp">Function Point</a>
+    <a href="#cocomo">COCOMO II</a>
+    <a href="#calendar">Kalendar reja</a>
+</nav>
+
+<main>
+
+<section class="panel" id="fp">
+    <h2>1. Funksional nuqtalar (Function Point)</h2>
+    <p>Loyihaning funksional hajmini hisoblash.</p>
+
+    <form id="fpForm">
+        <label>Tashqi kirishlar (EI)</label>
+        <input type="number" id="ei" value="5" min="0">
+
+        <label>Tashqi chiqishlar (EO)</label>
+        <input type="number" id="eo" value="4" min="0">
+
+        <label>Tashqi so‘rovlar (EQ)</label>
+        <input type="number" id="eq" value="5" min="0">
+
+        <label>Ichki mantiqiy fayllar (ILF)</label>
+        <input type="number" id="ilf" value="4" min="0">
+
+        <label>Tashqi interfeys fayllari (EIF)</label>
+        <input type="number" id="eif" value="2" min="0">
+
+        <button type="button" onclick="calculateFP()">
+            Function Point hisoblash
+        </button>
+    </form>
+
+    <div id="fpResult" class="result"></div>
+</section>
+
+<section class="panel" id="cocomo">
+    <h2>2. COCOMO II modeli</h2>
+    <p>Dasturiy ta'minotni ishlab chiqish mehnat sarfini baholash.</p>
+
+    <label>Loyiha hajmi (KSLOC)</label>
+    <input type="number" id="ksloc" value="8" min="0.1" step="0.1">
+
+    <label>Scale Factor (E)</label>
+    <input type="number" id="scale" value="1.10" min="0.1" step="0.01">
+
+    <label>Effort Multiplier (EM)</label>
+    <input type="number" id="em" value="1.0" min="0.1" step="0.01">
+
+    <button type="button" onclick="calculateCOCOMO()">
+        COCOMO II hisoblash
+    </button>
+
+    <div id="cocomoResult" class="result"></div>
+</section>
+
+<section class="panel" id="calendar">
+    <h2>3. Loyiha kalendar rejasi</h2>
+
+    <table>
+        <tr>
+            <th>№</th>
+            <th>Ish bosqichi</th>
+            <th>Muddat</th>
+            <th>Natija</th>
+        </tr>
+        <tr>
+            <td>1</td>
+            <td>Talablarni tahlil qilish</td>
+            <td>3 kun</td>
+            <td>Talablar hujjati</td>
+        </tr>
+        <tr>
+            <td>2</td>
+            <td>Loyihalash</td>
+            <td>4 kun</td>
+            <td>Tizim modeli</td>
+        </tr>
+        <tr>
+            <td>3</td>
+            <td>Dasturlash</td>
+            <td>8 kun</td>
+            <td>Ishlaydigan prototip</td>
+        </tr>
+        <tr>
+            <td>4</td>
+            <td>Sinovdan o'tkazish</td>
+            <td>3 kun</td>
+            <td>Test natijalari</td>
+        </tr>
+        <tr>
+            <td>5</td>
+            <td>Hujjatlashtirish</td>
+            <td>2 kun</td>
+            <td>Yakuniy hujjatlar</td>
+        </tr>
+    </table>
+</section>
+
+</main>
+
+<footer>
+    <p>Elektron Jurnal | Dasturiy loyiha baholash tizimi</p>
+</footer>
+
+<script>
+function calculateFP() {
+    const ei = Number(document.getElementById("ei").value);
+    const eo = Number(document.getElementById("eo").value);
+    const eq = Number(document.getElementById("eq").value);
+    const ilf = Number(document.getElementById("ilf").value);
+    const eif = Number(document.getElementById("eif").value);
+
+    if ([ei, eo, eq, ilf, eif].some(v => !Number.isInteger(v) || v < 0)) {
+        alert("Qiymatlar manfiy bo'lmagan butun son bo'lishi kerak!");
+        return;
+    }
+
+    // O'rtacha murakkablik uchun IFPUG vaznlari
+    const ufp = ei * 4 + eo * 5 + eq * 4 + ilf * 10 + eif * 7;
+
+    // Dastlabki prototip uchun 14 ta umumiy tizim xususiyati,
+    // har biriga 3 ball deb qabul qilinadi.
+    const tdi = 14 * 3;
+    const vaf = 0.65 + 0.01 * tdi;
+    const fp = ufp * vaf;
+
+    document.getElementById("fpResult").innerHTML =
+        "<h3>Hisoblash natijasi</h3>" +
+        "<p>UFP: <b>" + ufp.toFixed(2) + "</b></p>" +
+        "<p>TDI: <b>" + tdi + "</b></p>" +
+        "<p>VAF: <b>" + vaf.toFixed(2) + "</b></p>" +
+        "<p>Funksional nuqtalar: <b>" + fp.toFixed(2) + " FP</b></p>";
+}
+
+function calculateCOCOMO() {
+    const size = Number(document.getElementById("ksloc").value);
+    const scale = Number(document.getElementById("scale").value);
+    const em = Number(document.getElementById("em").value);
+
+    if (!Number.isFinite(size) || size <= 0 ||
+        !Number.isFinite(scale) || scale <= 0 ||
+        !Number.isFinite(em) || em <= 0) {
+        alert("Barcha qiymatlar noldan katta bo'lishi kerak!");
+        return;
+    }
+
+    // COCOMO II Post-Architecture modeli
+    const A = 2.94;
+    const B = scale;
+    const effort = A * Math.pow(size, B) * em;
+
+    const schedule = 3.67 * Math.pow(effort, 0.28);
+    const staff = effort / schedule;
+
+    document.getElementById("cocomoResult").innerHTML =
+        "<h3>COCOMO II natijalari</h3>" +
+        "<p>Mehnat sarfi: <b>" + effort.toFixed(2) + " kishi-oy</b></p>" +
+        "<p>Taxminiy muddat: <b>" + schedule.toFixed(2) + " oy</b></p>" +
+        "<p>O'rtacha jamoa: <b>" + staff.toFixed(2) + " kishi</b></p>";
+}
+</script>
+
+</body>
+</html>
